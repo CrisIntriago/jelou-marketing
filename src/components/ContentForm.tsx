@@ -9,10 +9,10 @@ import SuccessScreen from './SuccessScreen';
 import SendingOverlay from './SendingOverlay';
 import Toast from './Toast';
 import type { FormData, StepErrors, SubmittedData } from '@/lib/types';
+import { submitSolicitud } from '@/app/actions/submit';
 
 const TOTAL = 4;
 const DIAS_MIN = 8;
-const APPS_SCRIPT_URL = process.env.NEXT_PUBLIC_APPS_SCRIPT_URL ?? '';
 
 const STEP_LABELS = ['Quién solicita', 'Tipo de contenido', 'El brief', 'Fecha y entrega'];
 
@@ -143,16 +143,9 @@ export default function ContentForm() {
     };
 
     setSending(true);
-    try {
-      await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-    } catch (err) {
-      console.warn('Error al enviar:', err);
-      showToast('Solicitud procesada. Verifica la URL del Apps Script si no llega al correo.');
+    const result = await submitSolicitud(payload);
+    if (!result.ok) {
+      showToast('Error al enviar. Intenta de nuevo o contacta a soporte.');
     }
     setSending(false);
 
